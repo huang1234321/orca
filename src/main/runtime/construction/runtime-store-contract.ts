@@ -127,6 +127,7 @@ export type RuntimeStore = {
     nativeChatAutoName?: GlobalSettings['nativeChatAutoName']
     nativeChatResumeWorkOnRestart?: GlobalSettings['nativeChatResumeWorkOnRestart']
     notifications?: GlobalSettings['notifications']
+    feishuTaskSource?: GlobalSettings['feishuTaskSource']
     claudeManagedAccounts?: GlobalSettings['claudeManagedAccounts']
     activeClaudeManagedAccountId?: GlobalSettings['activeClaudeManagedAccountId']
     activeClaudeManagedAccountIdsByRuntime?: GlobalSettings['activeClaudeManagedAccountIdsByRuntime']

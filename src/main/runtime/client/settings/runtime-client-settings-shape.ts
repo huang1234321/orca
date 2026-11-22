@@ -27,6 +27,7 @@ export type RuntimeClientSettings = Pick<
   | 'visibleTaskProviders'
   | 'defaultRepoSelection'
   | 'defaultLinearTeamSelection'
+  | 'feishuTaskSource'
   | 'githubProjects'
   | 'experimentalNewWorktreeCardStyle'
   | 'worktreeCardDetailsRow'
