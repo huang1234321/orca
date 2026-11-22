@@ -6,6 +6,7 @@ import { renderMobileTasksGitHubProjectList } from '../project-board/mobile-task
 import { renderMobileTasksLinearList } from '../providers/linear/mobile-tasks-linear-list'
 import { renderMobileTasksProviderItemList } from './mobile-tasks-provider-item-list'
 import { JiraConnectPrompt } from '../providers/JiraConnectPrompt'
+import { FeishuConnectPrompt } from '../providers/feishu/FeishuConnectPrompt'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { renderMobileTasksSupportState } from './mobile-tasks-list-state'
 
@@ -15,9 +16,14 @@ export function renderMobileTasksListSurface(
   bottomBarHeight: number
 ) {
   const {
+    feishuBinding,
+    feishuConnected,
+    feishuStatusError,
+    feishuUnavailable,
     githubMode,
     linearConnected,
     jiraConnection,
+    refreshFeishuConnection,
     refreshJiraConnection,
     setError,
     provider,
@@ -47,6 +53,27 @@ export function renderMobileTasksListSurface(
             err instanceof Error
               ? err.message
               : translate('tasks.listSurface.jiraStatusFailed', 'Failed to read Jira status')
+          )
+        })
+      }}
+    />
+  ) : provider === 'feishu' && (!feishuConnected || !feishuBinding) ? (
+    <FeishuConnectPrompt
+      bound={Boolean(feishuBinding)}
+      unavailableReason={
+        feishuUnavailable
+          ? translate('tasks.listSurface.feishuUpdateDesktop', 'Update Orca on this host')
+          : null
+      }
+      statusError={feishuStatusError || null}
+      disabled={!taskUiReady}
+      bottomInset={bottomBarHeight}
+      onCheckAgain={() => {
+        void refreshFeishuConnection().catch((err: unknown) => {
+          setError(
+            err instanceof Error
+              ? err.message
+              : translate('tasks.listSurface.feishuStatusFailed', 'Failed to read Feishu status')
           )
         })
       }}

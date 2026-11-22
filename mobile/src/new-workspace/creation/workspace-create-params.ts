@@ -59,11 +59,21 @@ type WorkspaceCreateJiraItem = {
   }
 }
 
+type WorkspaceCreateFeishuItem = {
+  provider: 'feishu'
+  source: {
+    key: string
+    title: string
+    url: string
+  }
+}
+
 export type WorkspaceCreateTaskItem =
   | WorkspaceCreateGitHubItem
   | WorkspaceCreateGitLabItem
   | WorkspaceCreateLinearItem
   | WorkspaceCreateJiraItem
+  | WorkspaceCreateFeishuItem
 
 export type WorkspaceCreateParams = RpcSendParams<'worktree.create'>
 
@@ -126,7 +136,15 @@ export function buildTaskWorkspaceCreateParams(args: {
         })
       : item.provider === 'jira'
         ? getWorkspaceSourceName(buildJiraWorkspaceSource(item.source))
-        : getWorkspaceSourceName({ provider: item.provider, ...item.source })
+        : item.provider === 'feishu'
+          ? getWorkspaceSourceName({
+              provider: 'feishu',
+              type: 'issue',
+              number: 0,
+              title: item.source.title,
+              url: item.source.url
+            })
+          : getWorkspaceSourceName({ provider: item.provider, ...item.source })
   const displayName = nameIsAutoManaged
     ? { displayName: sourceName.displayName, displayNameKind: 'generated' as const }
     : workspaceName?.trim()
@@ -180,6 +198,25 @@ export function buildTaskWorkspaceCreateParams(args: {
       }),
       ...displayName,
       linkedWorkItem: buildJiraWorkspaceSource(item.source),
+      ...common
+    }
+  }
+
+  if (item.provider === 'feishu') {
+    return {
+      repo: `id:${targetRepoId}`,
+      name: resolveWorkspaceCreateName({
+        draft: workspaceName,
+        fallback: item.source.key.toLowerCase()
+      }),
+      ...displayName,
+      linkedWorkItem: {
+        provider: 'feishu',
+        type: 'issue',
+        number: Number(item.source.key) || 0,
+        title: item.source.title,
+        url: item.source.url
+      },
       ...common
     }
   }

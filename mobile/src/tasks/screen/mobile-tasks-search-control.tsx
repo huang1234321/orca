@@ -7,11 +7,13 @@ import { BottomSearchBar } from '../../components/nav-bar/BottomSearchBar'
 
 /** GitLab todos and unconnected sources have nothing to search. */
 export function mobileTasksSearchVisible(model: ConnectionPresentationModel): boolean {
-  const { gitlabView, jiraConnection, linearConnected, provider } = model
+  const { feishuBinding, feishuConnected, gitlabView, jiraConnection, linearConnected, provider } =
+    model
   return !(
     (provider === 'gitlab' && gitlabView === 'todos') ||
     (provider === 'linear' && !linearConnected) ||
-    (provider === 'jira' && !jiraConnection.connected)
+    (provider === 'jira' && !jiraConnection.connected) ||
+    (provider === 'feishu' && (!feishuConnected || !feishuBinding))
   )
 }
 
@@ -54,9 +56,15 @@ export function renderMobileTasksSearchControl(
                 'auto.components.TaskPage.99c2755218',
                 'Search issues or enter JQL, e.g. project = ABC'
               )
-            : translate('tasks.searchControl.providerPlaceholder', 'Search {{provider}} tasks...', {
-                provider: providerLabel
-              })
+            : provider === 'feishu'
+              ? translate('tasks.searchControl.feishuPlaceholder', 'Search Feishu tasks...')
+              : translate(
+                  'tasks.searchControl.providerPlaceholder',
+                  'Search {{provider}} tasks...',
+                  {
+                    provider: providerLabel
+                  }
+                )
       }
       bottomInset={insets.bottom}
       onCoveredHeightChange={onCoveredHeightChange}
@@ -90,6 +98,8 @@ export function renderMobileTasksSearchControl(
           })
         } else if (provider === 'linear') {
           persistTaskResumeState({ linearQuery: nextQuery.trim() })
+        } else if (provider === 'feishu') {
+          persistTaskResumeState({ feishuQuery: nextQuery.trim() })
         }
       }}
       onBlur={() => {
@@ -150,5 +160,8 @@ export function clearMobileTasksSearch(model: ConnectionPresentationModel) {
   setAppliedQuery('')
   if (provider === 'linear') {
     persistTaskResumeState({ linearQuery: '' })
+  }
+  if (provider === 'feishu') {
+    persistTaskResumeState({ feishuQuery: '' })
   }
 }

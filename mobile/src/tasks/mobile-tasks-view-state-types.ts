@@ -5,6 +5,7 @@ import type { GitHubProjectSettings } from './project-board/github-project-refer
 import type { GitHubProjectIdentity as GitHubProjectRef } from '../../../src/shared/github/projects/project-identity'
 import type { GitHubProjectSortDirection } from '../../../src/shared/github/projects/project-types'
 import type { JiraIssueFilter } from '../../../src/shared/jira/jira-types'
+import type { FeishuTaskSourceBinding } from '../../../src/shared/feishu/feishu-types'
 
 export type GitHubTaskKind = 'issues' | 'prs'
 
@@ -23,6 +24,9 @@ export type LinearViewMode = 'list' | 'board'
 export type LinearGroupBy = 'none' | 'status' | 'assignee' | 'priority' | 'team'
 
 export type LinearOrderBy = 'priority' | 'updated' | 'identifier'
+
+/** The Bitable state preset; rows only map to an open/closed pair. */
+export type FeishuIssueFilter = 'open' | 'completed' | 'all'
 
 export type LinearDisplayProperty =
   | 'state'
@@ -47,6 +51,8 @@ export type TaskResumeState = {
   linearQuery?: string
   jiraPreset?: JiraIssueFilter
   jiraQuery?: string
+  feishuPreset?: FeishuIssueFilter
+  feishuQuery?: string
 }
 
 export type RuntimeTaskSettings = {
@@ -59,6 +65,7 @@ export type RuntimeTaskSettings = {
   defaultRepoSelection?: string[] | null
   defaultLinearTeamSelection?: string[] | null
   githubProjects?: GitHubProjectSettings
+  feishuTaskSource?: FeishuTaskSourceBinding | null
 }
 
 export type LinearWorkspace = {

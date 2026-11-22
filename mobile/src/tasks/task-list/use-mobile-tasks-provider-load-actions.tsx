@@ -20,7 +20,8 @@ import {
   extractGitHubIssueSourceFallback
 } from '../hosted-review/github-work-item-source-errors'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { GITHUB_REPO_CONCURRENCY } from './mobile-tasks-options'
 import type {
   GitHubRepoSources,
@@ -39,7 +40,12 @@ import {
 } from './mobile-task-list-operations'
 import { githubWorkItemSearchRead } from '../providers/mobile-task-source-search-operations'
 import { linearAccountClient } from './linear-account-host'
-import { taskSettingsWrite } from '../screen-state/mobile-task-runtime-operations'
+import { readFeishuTaskSourceBinding } from '../providers/feishu/mobile-feishu-task-source'
+import {
+  taskFeishuStatusRead,
+  taskSettingsWrite
+} from '../screen-state/mobile-task-runtime-operations'
+import { patchTaskHydration } from '../screen-state/task-queries'
 
 export type ProviderLoadActionsInput = Pick<
   RuntimeHydrationModel,
@@ -48,9 +54,15 @@ export type ProviderLoadActionsInput = Pick<
   | 'clientRef'
   | 'connState'
   | 'defaultLinearTeamSelectionRef'
+  | 'feishuStatusRequestIdRef'
   | 'githubKind'
+  | 'hostId'
   | 'keepSettings'
   | 'linearAccountBindingRef'
+  | 'runtimeTaskSettings'
+  | 'setFeishuConnected'
+  | 'setFeishuStatusError'
+  | 'setFeishuUnavailable'
   | 'setJiraConnection'
   | 'jiraStatusRequestIdRef'
   | 'setLinearConnected'
@@ -71,9 +83,15 @@ export function useMobileTasksProviderLoadActions<Model extends ProviderLoadActi
     clientRef,
     connState,
     defaultLinearTeamSelectionRef,
+    feishuStatusRequestIdRef,
     githubKind,
+    hostId,
     keepSettings,
     linearAccountBindingRef,
+    runtimeTaskSettings,
+    setFeishuConnected,
+    setFeishuStatusError,
+    setFeishuUnavailable,
     setJiraConnection,
     jiraStatusRequestIdRef,
     setLinearConnected,
@@ -84,6 +102,12 @@ export function useMobileTasksProviderLoadActions<Model extends ProviderLoadActi
     taskUiReady,
     tasksSupported
   } = model
+  const queryClient = useQueryClient()
+  // The desktop's saved Bitable binding, normalized before any request carries it.
+  const feishuBinding = useMemo(
+    () => readFeishuTaskSourceBinding(runtimeTaskSettings),
+    [runtimeTaskSettings]
+  )
   // Mobile needs explicit status refreshes to observe desktop connection changes.
   const refreshJiraConnection = useCallback(async (): Promise<void> => {
     if (!client || connState !== 'connected' || !tasksSupported) {
@@ -95,6 +119,33 @@ export function useMobileTasksProviderLoadActions<Model extends ProviderLoadActi
       setJiraConnection((current) => reconcileJiraConnection(current, next))
     }
   }, [client, clientRef, connState, tasksSupported, setJiraConnection, jiraStatusRequestIdRef])
+
+  const refreshFeishuConnection = useCallback(async (): Promise<void> => {
+    if (!client || connState !== 'connected' || !tasksSupported) {
+      return
+    }
+    const requestId = ++feishuStatusRequestIdRef.current
+    const status = taskFeishuStatusRead.interpret(await taskFeishuStatusRead.request(client))
+    if (clientRef.current !== client || feishuStatusRequestIdRef.current !== requestId) {
+      return
+    }
+    const connected = status.accepted && status.value?.connected === true
+    setFeishuConnected(connected)
+    setFeishuUnavailable(!status.accepted)
+    setFeishuStatusError(status.accepted ? (status.value?.error ?? '') : '')
+    patchTaskHydration(queryClient, hostId, (kept) => ({ ...kept, feishuConnected: connected }))
+  }, [
+    client,
+    clientRef,
+    connState,
+    feishuStatusRequestIdRef,
+    hostId,
+    queryClient,
+    setFeishuConnected,
+    setFeishuStatusError,
+    setFeishuUnavailable,
+    tasksSupported
+  ])
 
   const loadLinearContext = useCallback(async (): Promise<void> => {
     if (!client || connState !== 'connected' || !tasksSupported) {
@@ -283,10 +334,12 @@ export function useMobileTasksProviderLoadActions<Model extends ProviderLoadActi
   )
   return Object.assign(model, {
     refreshJiraConnection,
+    refreshFeishuConnection,
     loadLinearContext,
     persistLinearTeamSelection,
     fetchGitHubItemsPage,
-    countGitHubItemPages
+    countGitHubItemPages,
+    feishuBinding
   })
 }
 

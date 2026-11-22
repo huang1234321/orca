@@ -15,6 +15,7 @@ import {
   LINEAR_FILTER_OPTIONS,
   TASK_SECONDARY_DRAWER_Z_INDEX
 } from '../task-list/mobile-tasks-options'
+import { FEISHU_FILTER_OPTIONS } from '../providers/feishu/mobile-feishu-issue-filters'
 
 export function renderMobileTasksGitHubProjectFieldsPicker(model: ConnectionPresentationModel) {
   const {
@@ -352,6 +353,31 @@ export function renderMobileTasksJiraFilterPicker(model: ConnectionPresentationM
         persistTaskResumeState({ jiraPreset: filter, jiraQuery: '' })
       }}
       onClose={() => setShowJiraFilterPicker(false)}
+    />
+  )
+}
+
+export function renderMobileTasksFeishuFilterPicker(model: ConnectionPresentationModel) {
+  const {
+    feishuFilter,
+    persistTaskResumeState,
+    setFeishuFilter,
+    setShowFeishuFilterPicker,
+    showFeishuFilterPicker,
+    taskUiReady
+  } = model
+  return (
+    <PickerModal
+      visible={taskUiReady && showFeishuFilterPicker}
+      title={translate('tasks.filterPickers.feishuFilter', 'Feishu Filter')}
+      options={FEISHU_FILTER_OPTIONS}
+      selected={feishuFilter}
+      onSelect={(filter) => {
+        setFeishuFilter(filter)
+        // A text search coexists with the state preset, so the query stays as typed.
+        persistTaskResumeState({ feishuPreset: filter })
+      }}
+      onClose={() => setShowFeishuFilterPicker(false)}
     />
   )
 }

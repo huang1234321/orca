@@ -1728,6 +1728,15 @@
     "smartRailRow": {
       "title": "Smart rail",
       "subtitle": "Shows keys for what your agent is doing"
+    },
+    "feishuConnectPrompt": {
+      "updateDesktop": "Update Orca on this host",
+      "connectTitle": "Connect Feishu on your desktop",
+      "bindTitle": "Bind a Feishu Bitable table",
+      "statusUnreadable": "Feishu is unreachable: {{error}}",
+      "connectHint": "Add your Feishu app in Orca desktop under Settings → Integrations, then check again.",
+      "bindHint": "Choose the Bitable table Tasks reads in Orca desktop under Settings → Tasks, then check again.",
+      "checkAgain": "Check again"
     }
   },
   "pullRequest": {
@@ -4737,7 +4746,8 @@
       "assignedSubtitle": "Unresolved issues assigned to you",
       "reportedSubtitle": "Unresolved issues you reported",
       "allSubtitle": "Unresolved issues across the selected sites",
-      "doneSubtitle": "Your recently resolved issues"
+      "doneSubtitle": "Your recently resolved issues",
+      "noFeishuTasks": "No Feishu tasks"
     },
     "tasksCreateDrawers": {
       "newIssueTitle": "New {{providerLabel}} Issue",
@@ -4785,7 +4795,8 @@
       "noStates": "No states available",
       "jiraFilter": "Jira Filter",
       "jiraSite": "Jira Site",
-      "statesFailed": "Couldn't load states. Reopen to try again."
+      "statesFailed": "Couldn't load states. Reopen to try again.",
+      "feishuFilter": "Feishu Filter"
     },
     "githubProjectList": {
       "chooseProject": "Choose a GitHub project",
@@ -4865,7 +4876,9 @@
       "project": "Project",
       "priority": "Priority",
       "assignees": "Assignees",
-      "loading": "Loading details…"
+      "loading": "Loading details…",
+      "labels": "Labels",
+      "document": "Document"
     },
     "itemDetailDrawer": {
       "refreshDetails": "Refresh details"
@@ -4917,7 +4930,9 @@
       "jiraStatusFailed": "Failed to read Jira status",
       "connectLinearTitle": "Connect your Linear account",
       "connectLinearMessage": "Browse and start work on your assigned Linear issues directly from Tasks.",
-      "connectLinearButton": "Connect Linear"
+      "connectLinearButton": "Connect Linear",
+      "feishuUpdateDesktop": "Update Orca on this host",
+      "feishuStatusFailed": "Failed to read Feishu status"
     },
     "options": {
       "githubDescription": "Issues and pull requests",
@@ -4971,7 +4986,9 @@
       "myTodosDescription": "Pending GitLab todos",
       "updatedSortDescription": "Newest activity first",
       "repository": "Repository",
-      "repositorySortDescription": "Group by repository, then newest activity"
+      "repositorySortDescription": "Group by repository, then newest activity",
+      "feishuDescription": "Bitable table records",
+      "feishu": "Feishu"
     },
     "projectComments": {
       "comments_one": "{{count}} comment",
@@ -5072,7 +5089,8 @@
       "pageOfTotal": "Page {{page}} of {{total}}",
       "nextPage": "Next page",
       "intoBranch": "into {{base}}",
-      "kindAndStatus": "{{kind}}, {{status}}"
+      "kindAndStatus": "{{kind}}, {{status}}",
+      "loadMoreFeishu": "Load more"
     },
     "providerPickers": {
       "repos": "Repositories",
@@ -5104,11 +5122,13 @@
       "refreshJira": "Refresh Jira issues",
       "title": "Tasks",
       "newGitHubIssue": "New GitHub issue",
-      "newLinearIssue": "New Linear issue"
+      "newLinearIssue": "New Linear issue",
+      "refreshFeishu": "Refresh Feishu tasks"
     },
     "searchControl": {
       "projectPlaceholder": "Search project view...",
-      "providerPlaceholder": "Search {{provider}} tasks..."
+      "providerPlaceholder": "Search {{provider}} tasks...",
+      "feishuPlaceholder": "Search Feishu tasks..."
     },
     "workspaceCreateDrawer": {
       "title": "Create Workspace",
@@ -5287,7 +5307,19 @@
     "runtimeHydration": {
       "loadFailed": "Failed to load Tasks settings"
     },
-    "rerunUnsuccessful": "Retry checks"
+    "rerunUnsuccessful": "Retry checks",
+    "feishuFilters": {
+      "open": "Open",
+      "completed": "Completed",
+      "all": "All",
+      "openDescription": "Records whose state maps to open",
+      "completedDescription": "Records whose state maps to closed",
+      "allDescription": "Any mapped state"
+    },
+    "feishuTaskSource": {
+      "openState": "Open",
+      "completedState": "Completed"
+    }
   },
   "terminal": {
     "webView": {

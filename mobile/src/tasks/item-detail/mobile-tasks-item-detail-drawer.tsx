@@ -4,7 +4,7 @@ import { ActionSheetModal } from '../../components/sheets/ActionSheetModal'
 import { View, Text, Pressable } from 'react-native'
 import { TaskProviderLogo } from '../../components/icons/TaskProviderLogo'
 import { colors, pressedStyle } from '../../theme/mobile-theme'
-import { RefreshCw } from 'lucide-react-native'
+import { CircleCheck, CircleDot, RefreshCw } from 'lucide-react-native'
 import { useState } from 'react'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { styles } from '../mobile-tasks-legacy-styles'
@@ -16,10 +16,26 @@ import {
 } from './mobile-tasks-item-actions'
 
 export function MobileTasksItemDetailDrawer({ model }: { model: ConnectionPresentationModel }) {
-  const { actionItem, detailLoading, taskDetailHandoff, requestDetailRefresh, taskUiReady } = model
+  const {
+    actionItem,
+    detailLoading,
+    feishuStateOptions,
+    feishuStatePickerKey,
+    mutatingStatus,
+    setFeishuRecordState,
+    setFeishuStatePickerKey,
+    taskDetailHandoff,
+    requestDetailRefresh,
+    taskUiReady
+  } = model
   const t = useMobileTranslation()
   // Keyed by item so a menu left open cannot reappear over the next item's sheet.
   const [menuItemKey, setMenuItemKey] = useState<string | null>(null)
+  const feishuStatePickerOpen =
+    taskUiReady &&
+    actionItem?.provider === 'feishu' &&
+    feishuStatePickerKey === actionItem.key &&
+    feishuStateOptions.length > 0
   return (
     <>
       <BottomDrawer visible={taskUiReady && actionItem != null} {...taskDetailHandoff.drawerProps}>
@@ -67,6 +83,24 @@ export function MobileTasksItemDetailDrawer({ model }: { model: ConnectionPresen
         title={actionItem?.title}
         actions={mobileTasksItemMenuActions(model)}
         onClose={() => setMenuItemKey(null)}
+      />
+      <ActionSheetModal
+        visible={feishuStatePickerOpen}
+        title={actionItem?.title}
+        message={t('tasks.filterPickers.changeStatus', 'Change Status')}
+        actions={
+          actionItem?.provider === 'feishu'
+            ? feishuStateOptions.map((option) => ({
+                id: option.name,
+                label: option.name,
+                icon: option.category === 'closed' ? CircleCheck : CircleDot,
+                checked: actionItem.source.stateLabel === option.name,
+                disabled: mutatingStatus,
+                onPress: () => void setFeishuRecordState(actionItem, option)
+              }))
+            : []
+        }
+        onClose={() => setFeishuStatePickerKey(null)}
       />
     </>
   )

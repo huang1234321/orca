@@ -9,6 +9,11 @@ import {
 import { translate } from '../../i18n/mobile-i18n'
 import type { TaskListLoadingModel } from './use-mobile-tasks-task-list-loading'
 import {
+  createFeishuTask,
+  fetchFeishuTaskPage,
+  feishuQueryAssembly
+} from '../providers/feishu/mobile-feishu-task-source'
+import {
   CROSS_REPO_DISPLAY_LIMIT,
   PER_REPO_FETCH_LIMIT,
   getTaskPagePerRepoLimit
@@ -36,15 +41,21 @@ function hasRepoWithFullPage(
 
 export function useMobileTasksTaskPaginationActions(model: TaskListLoadingModel) {
   const {
+    appliedQuery,
     client,
     clientRef,
     connState,
+    feishuBinding,
+    feishuFilter,
+    feishuLoadingMore,
+    feishuPage,
     fetchGitHubItemsPage,
     githubCurrentPage,
     githubPages,
     githubPaginationLoading,
     githubCountedTotalPages,
     hostId,
+    items,
     linearAccountBindingRef,
     linearApiKeyDraft,
     linearConnectState,
@@ -52,9 +63,12 @@ export function useMobileTasksTaskPaginationActions(model: TaskListLoadingModel)
     loadLinearContext,
     loadTasks,
     loading,
+    provider,
     revalidating,
     selectedHostedRepos,
     setError,
+    setFeishuLoadingMore,
+    setFeishuPage,
     setGithubCurrentPage,
     setGithubCountedTotalPages,
     setGithubLoadingTargetPage,
@@ -179,6 +193,66 @@ export function useMobileTasksTaskPaginationActions(model: TaskListLoadingModel)
     return [...visible].sort((a, b) => a - b)
   }, [githubCanLoadUncountedNextPage, githubCurrentPage, githubTotalPages])
 
+  // Continues the Bitable scan from the cursor the settled list kept.
+  const loadMoreFeishuTasks = useCallback(async (): Promise<void> => {
+    if (
+      !client ||
+      !tasksSupported ||
+      provider !== 'feishu' ||
+      !feishuBinding ||
+      items.length === 0 ||
+      !feishuPage?.hasMore ||
+      !feishuPage.pageToken ||
+      feishuLoadingMore ||
+      loading ||
+      revalidating
+    ) {
+      return
+    }
+    // Any list reload supersedes this scan; its rows must not extend the new selection/query/filter.
+    const generation = loadGenerationRef.current
+    const isCurrent = () => loadGenerationRef.current === generation && clientRef.current === client
+    setFeishuLoadingMore(true)
+    try {
+      const page = await fetchFeishuTaskPage(client, {
+        binding: feishuBinding,
+        ...feishuQueryAssembly(feishuFilter, appliedQuery),
+        pageToken: feishuPage.pageToken
+      })
+      if (!isCurrent()) {
+        return
+      }
+      setItems((current) => [...current, ...page.items.map(createFeishuTask)])
+      setFeishuPage({ hasMore: page.hasMore, pageToken: page.pageToken })
+    } catch (err) {
+      if (isCurrent()) {
+        setError(err instanceof Error ? err.message : 'Failed to load more Feishu tasks')
+      }
+    } finally {
+      if (isCurrent()) {
+        setFeishuLoadingMore(false)
+      }
+    }
+  }, [
+    appliedQuery,
+    client,
+    clientRef,
+    feishuBinding,
+    feishuFilter,
+    feishuLoadingMore,
+    feishuPage,
+    items.length,
+    loadGenerationRef,
+    loading,
+    provider,
+    revalidating,
+    setError,
+    setFeishuLoadingMore,
+    setFeishuPage,
+    setItems,
+    tasksSupported
+  ])
+
   const handleGitHubPageChange = useCallback(
     async (targetPage: number): Promise<void> => {
       if (
@@ -284,6 +358,7 @@ export function useMobileTasksTaskPaginationActions(model: TaskListLoadingModel)
   return Object.assign(model, {
     connectLinearAccount,
     retryGitHubIssueSourceFetch,
+    loadMoreFeishuTasks,
     githubTotalPages,
     githubCanLoadUncountedNextPage,
     githubCanShowPagination,

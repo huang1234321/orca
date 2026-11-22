@@ -8,6 +8,7 @@ import {
 } from '../../new-workspace/source-selection/composer-linked-work-item'
 import type { GitHubProjectSettings } from '../project-board/github-project-reference'
 import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import { getLinkedWorkItemSuggestedName } from '../../../../src/shared/workspace/naming/workspace-name'
 import type { GitHubProjectSortDirection } from '../../../../src/shared/github/projects/project-types'
 import type { ProjectGroup } from '../../../../src/shared/github/projects/project-group-sort'
 import type {
@@ -92,6 +93,18 @@ export const PROVIDER_OPTIONS = localizedTaskOptions<TaskProvider>([
         color={selected ? colors.textPrimary : colors.textSecondary}
       />
     )
+  },
+  {
+    value: 'feishu',
+    label: () => translate('tasks.options.feishu', 'Feishu'),
+    subtitle: () => translate('tasks.options.feishuDescription', 'Bitable table records'),
+    renderIcon: (selected) => (
+      <TaskProviderLogo
+        provider="feishu"
+        size={16}
+        color={selected ? colors.textPrimary : colors.textSecondary}
+      />
+    )
   }
 ])
 
@@ -165,6 +178,9 @@ export function taskWorkspaceFallback(item: ActionableTaskItem): string {
   if (item.provider === 'jira') {
     return item.source.key.toLowerCase()
   }
+  if (item.provider === 'feishu') {
+    return item.source.key.toLowerCase()
+  }
   return item.source.identifier.toLowerCase()
 }
 
@@ -183,6 +199,8 @@ function taskWorkspaceSeedName(item: ActionableTaskItem): string {
       return resolveLinearAutoName(item.source)
     case 'jira':
       return resolveJiraAutoName(item.source)
+    case 'feishu':
+      return getLinkedWorkItemSuggestedName(item.source)
   }
 }
 
@@ -347,6 +365,9 @@ export const MAX_RENDERED_PR_DIFF_LINES = 400
 export const GITLAB_PER_PAGE = 50
 
 export const LINEAR_LIMIT = 50
+
+// Bitable pages are short; match the desktop's per-read depth and keep a cursor for the rest.
+export const FEISHU_MAX_PAGES_PER_FETCH = 3
 
 // Child sheets must layer over parents that remain mounted during dismissal.
 export const TASK_SECONDARY_DRAWER_Z_INDEX = 1100

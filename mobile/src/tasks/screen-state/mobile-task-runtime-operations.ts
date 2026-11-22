@@ -1,6 +1,7 @@
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
 import { connectionHostStatusRead } from '../../query/host-status-query'
+import { feishuConnectionStatusSchema } from '../providers/feishu/feishu-reply-schema'
 import {
   taskLinearStatusSchema,
   taskPreferenceWriteSchema,
@@ -50,6 +51,17 @@ export const taskLinearStatusRead = bindDeferredRpcOperation(
     acceptance: 'success-result-or-skip',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('linear-status', taskLinearStatusSchema)
+  })
+)
+
+// Bitable availability is advisory like Linear's; hosts without the integration skip.
+export const taskFeishuStatusRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'feishu.task-status-or-skip',
+    method: 'feishu.status',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('feishu-status', feishuConnectionStatusSchema)
   })
 )
 

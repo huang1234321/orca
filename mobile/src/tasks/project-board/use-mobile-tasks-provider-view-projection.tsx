@@ -1,5 +1,6 @@
 import type { PickerProjectionModel } from './use-mobile-tasks-picker-projection'
 import { JIRA_FILTER_LABELS } from '../providers/jira/mobile-jira-issue-filters'
+import { FEISHU_FILTER_LABELS } from '../providers/feishu/mobile-feishu-issue-filters'
 import { jiraSiteLabel } from '../providers/jira/jira-mobile-connection'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { PickerOption } from '../../components/sheets/PickerModal'
@@ -34,6 +35,7 @@ export function useMobileTasksProviderViewProjection(model: PickerProjectionMode
     githubProjectTable,
     githubProjects,
     gitlabFilter,
+    feishuFilter,
     hostedRepos,
     items,
     linearDisplayProperties,
@@ -76,6 +78,7 @@ export function useMobileTasksProviderViewProjection(model: PickerProjectionMode
     GITLAB_FILTER_OPTIONS.find((filter) => filter.value === gitlabFilter)?.label ??
     t('tasks.providerViewProjection.openState', 'Open')
   const jiraFilterLabel = JIRA_FILTER_LABELS[jiraFilter]
+  const feishuFilterLabel = FEISHU_FILTER_LABELS[feishuFilter]
   const jiraSelectedSite =
     jiraConnection.selection && jiraConnection.selection !== 'all'
       ? (jiraConnection.sites.find((site) => site.id === jiraConnection.selection) ?? null)
@@ -270,6 +273,7 @@ export function useMobileTasksProviderViewProjection(model: PickerProjectionMode
     githubPresetLabel,
     gitlabFilterLabel,
     jiraFilterLabel,
+    feishuFilterLabel,
     jiraSiteChipLabel,
     linearFilterLabel,
     linearWorkspaceLabel,

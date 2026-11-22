@@ -44,5 +44,10 @@ export function taskItemStateGlyph(item: TaskItem): TaskItemStateGlyph {
         ? { icon: CircleDot, color: colors.accentBlue }
         : { icon: Circle, color: colors.textSecondary }
     }
+    case 'feishu':
+      // Bitable rows carry only the mapped open/closed pair; closed reads as done-but-quiet.
+      return item.source.state === 'open'
+        ? { icon: CircleDot, color: colors.statusGreen }
+        : { icon: CircleCheck, color: colors.textMuted }
   }
 }

@@ -264,9 +264,17 @@ export type DetailPayload =
       issueTypeName: string
       priorityName?: string
     }
+  | {
+      provider: 'feishu'
+      description: string
+      comments: DetailComment[]
+      labels: string[]
+      assignees: string[]
+      docUrl: string | null
+    }
 
 export function detailPayloadBody(payload: DetailPayload): string {
-  return payload.provider === 'linear' || payload.provider === 'jira'
-    ? payload.description
-    : payload.body
+  return payload.provider === 'github' || payload.provider === 'gitlab'
+    ? payload.body
+    : payload.description
 }

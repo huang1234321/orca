@@ -21,6 +21,9 @@ export function taskKindLabel(item: TaskItem): string {
   if (item.provider === 'jira') {
     return 'Jira issue'
   }
+  if (item.provider === 'feishu') {
+    return '飞书任务'
+  }
   return 'Linear ticket'
 }
 
@@ -33,6 +36,9 @@ export function taskExternalOpenLabel(item: TaskItem): string {
   }
   if (item.provider === 'jira') {
     return 'Open in Jira'
+  }
+  if (item.provider === 'feishu') {
+    return 'Open in Feishu'
   }
   return 'Open in Linear'
 }

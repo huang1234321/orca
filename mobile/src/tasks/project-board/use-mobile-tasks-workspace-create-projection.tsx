@@ -1,6 +1,7 @@
 import type { ProjectMetadataLoadingModel } from './use-mobile-tasks-project-metadata-loading'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { BaseRefSearchResult } from '../../../../src/shared/repository/repo-types'
+import { findRepoIdByRemoteUrl } from '../../../../src/shared/feishu/feishu-repo-link-match'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
 import type { PickerOption } from '../../components/sheets/PickerModal'
 import {
@@ -78,6 +79,16 @@ export function useMobileTasksWorkspaceCreateProjection(model: ProjectMetadataLo
       if (repoIdOverride) {
         return workspaceRepos.find((entry) => entry.id === repoIdOverride) ?? null
       }
+      // A Feishu row names its repo by remote URL; preselect it before the first-repo fallback.
+      if (item.provider === 'feishu' && item.source.repoUrl) {
+        const repoId = findRepoIdByRemoteUrl(workspaceRepos, item.source.repoUrl)
+        const matched = repoId
+          ? (workspaceRepos.find((entry) => entry.id === repoId) ?? null)
+          : null
+        if (matched) {
+          return matched
+        }
+      }
       return workspaceRepos[0] ?? null
     },
     [repos, workspaceRepos]
@@ -102,7 +113,8 @@ export function useMobileTasksWorkspaceCreateProjection(model: ProjectMetadataLo
   const workspaceCreateSshError = workspaceCreateSshGate.error
   const workspaceCreateCanPickRepo =
     (workspaceCreateDraft?.item.provider === 'linear' ||
-      workspaceCreateDraft?.item.provider === 'jira') &&
+      workspaceCreateDraft?.item.provider === 'jira' ||
+      workspaceCreateDraft?.item.provider === 'feishu') &&
     workspaceRepos.length > 1
   const workspaceSparseCheckoutAvailable =
     workspaceCreateTargetRepo != null && !workspaceCreateTargetRepo.connectionId

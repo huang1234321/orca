@@ -136,11 +136,11 @@ export function ExperimentalPane({
 
         <SearchableSetting
           title={t(
-            'auto.components.settings.ExperimentalPane.orchestrationPanel',
+            'auto.components.settings.ExperimentalPane.orchestrationPanel.title',
             'Orchestration panel'
           )}
           description={t(
-            'auto.components.settings.ExperimentalPane.orchestrationPanel.desc',
+            'auto.components.settings.ExperimentalPane.orchestrationPanel.description',
             'Agent crew panel beside chats and terminals.'
           )}
           keywords={['crew', 'orchestration', 'dag']}
@@ -150,7 +150,7 @@ export function ExperimentalPane({
             <div className="min-w-0 shrink space-y-0.5">
               <Label>
                 {t(
-                  'auto.components.settings.ExperimentalPane.orchestrationPanel',
+                  'auto.components.settings.ExperimentalPane.orchestrationPanel.title',
                   'Orchestration panel'
                 )}
               </Label>
@@ -163,7 +163,7 @@ export function ExperimentalPane({
             </div>
             <Switch
               aria-label={t(
-                'auto.components.settings.ExperimentalPane.orchestrationPanel',
+                'auto.components.settings.ExperimentalPane.orchestrationPanel.title',
                 'Orchestration panel'
               )}
               checked={settings.experimentalOrchestrationPanel === true}

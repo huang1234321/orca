@@ -29,10 +29,11 @@ function formatTaskRowMeta(item: TaskItem): string {
   const lead =
     item.provider === 'gitlabTodo'
       ? `${item.status} · ${item.subtitle}`
-      : item.provider === 'jira'
+      : item.provider === 'jira' || item.provider === 'feishu'
         ? `${item.subtitle} · ${item.status}`
         : item.subtitle
-  return [lead, formatUpdatedAt(item.updatedAt)].filter(Boolean).join(' · ')
+  const labels = item.provider === 'feishu' ? item.source.labels.join(', ') : ''
+  return [lead, labels, formatUpdatedAt(item.updatedAt)].filter(Boolean).join(' · ')
 }
 
 export function renderMobileTasksProviderItemList(
@@ -42,6 +43,8 @@ export function renderMobileTasksProviderItemList(
 ) {
   const {
     displayedEntries,
+    feishuLoadingMore,
+    feishuPage,
     githubCanLoadUncountedNextPage,
     githubCanShowPagination,
     githubCurrentPage,
@@ -52,6 +55,7 @@ export function renderMobileTasksProviderItemList(
     githubTotalPages,
     handleGitHubPageChange,
     insets,
+    loadMoreFeishuTasks,
     provider,
     refreshTasks,
     refreshing,
@@ -83,7 +87,30 @@ export function renderMobileTasksProviderItemList(
       refreshing={refreshing}
       onRefresh={refreshTasks}
       ListFooterComponent={
-        provider === 'github' && githubMode === 'items' && githubCanShowPagination ? (
+        provider === 'feishu' && feishuPage?.hasMore && feishuPage.pageToken ? (
+          <View style={styles.paginationFooter}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={translate('tasks.providerItemList.loadMoreFeishu', 'Load more')}
+              accessibilityState={{ disabled: feishuLoadingMore }}
+              style={({ pressed }) => [
+                styles.paginationLabelButton,
+                pressed && pressedStyle,
+                feishuLoadingMore && styles.paginationButtonDisabled
+              ]}
+              disabled={feishuLoadingMore}
+              onPress={() => void loadMoreFeishuTasks()}
+            >
+              {feishuLoadingMore ? (
+                <ActivityIndicator size="small" color={colors.textPrimary} />
+              ) : (
+                <Text style={styles.paginationLabel}>
+                  {translate('tasks.providerItemList.loadMoreFeishu', 'Load more')}
+                </Text>
+              )}
+            </Pressable>
+          </View>
+        ) : provider === 'github' && githubMode === 'items' && githubCanShowPagination ? (
           <View style={styles.paginationFooter}>
             <Pressable
               accessibilityRole="button"

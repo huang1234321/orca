@@ -31,6 +31,7 @@ export function useMobileTasksClientSettingsActions(model: ProjectRepositoryReso
     setGithubSourceErrors,
     setGithubSourceFallbacks,
     setGithubCountedTotalPages,
+    setFeishuPage,
     setItems,
     setOrcaYamlTrustPrompt,
     setSetupPrompt,
@@ -101,6 +102,8 @@ export function useMobileTasksClientSettingsActions(model: ProjectRepositoryReso
     setItems([])
     // react-doctor-disable-next-line react-doctor/no-prop-callback-in-render
     setGithubRepoSlugCache({})
+    // react-doctor-disable-next-line react-doctor/no-prop-callback-in-render
+    setFeishuPage(null)
     resetGitHubItemsState()
   }
 

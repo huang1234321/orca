@@ -83,6 +83,11 @@ export function taskRepositoryMeta(
       color: repoColor(item.source.project.key)
     }
   }
+  if (item.provider === 'feishu') {
+    // Rows come from one bound Bitable table; group by the mapped repo URL when the row carries one.
+    const group = item.source.repoUrl ?? 'Feishu'
+    return { key: group, label: group, color: repoColor(group) }
+  }
   return {
     key: item.source.team.id,
     label: item.source.team.name,

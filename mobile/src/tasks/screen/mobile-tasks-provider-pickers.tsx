@@ -20,6 +20,7 @@ import { scopeGitHubTaskSearch } from '../../../../src/shared/work-items/task-gi
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../components/list/ListGroup'
 import { styles } from '../mobile-tasks-legacy-styles'
 import { normalizeJiraFilter } from '../providers/jira/mobile-jira-issue-filters'
+import { normalizeFeishuFilter } from '../providers/feishu/mobile-feishu-issue-filters'
 import { translate as t } from '../../i18n/mobile-i18n'
 import { pressedStyle } from '../../theme/mobile-theme'
 
@@ -29,6 +30,7 @@ export function selectMobileTasksProvider(model: ConnectionPresentationModel, ne
     githubPreset,
     persistTaskSource,
     setAppliedQuery,
+    setFeishuFilter,
     setGithubKind,
     setGithubMode,
     setGithubPreset,
@@ -72,6 +74,11 @@ export function selectMobileTasksProvider(model: ConnectionPresentationModel, ne
   } else if (next === 'jira') {
     const nextQuery = resume.jiraQuery ?? ''
     setJiraFilter(normalizeJiraFilter(resume.jiraPreset))
+    setQuery(nextQuery)
+    setAppliedQuery(nextQuery.trim())
+  } else if (next === 'feishu') {
+    const nextQuery = resume.feishuQuery ?? ''
+    setFeishuFilter(normalizeFeishuFilter(resume.feishuPreset))
     setQuery(nextQuery)
     setAppliedQuery(nextQuery.trim())
   } else {

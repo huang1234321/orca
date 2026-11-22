@@ -7,6 +7,7 @@ import { FilterChip } from '../../components/nav-bar/FilterChip'
 import { renderMobileTasksGitHubViewControls } from './mobile-tasks-github-view-controls'
 import { renderMobileTasksLinearViewControls } from '../providers/linear/mobile-tasks-linear-view-controls'
 import { renderMobileTasksJiraViewControls } from '../providers/jira/mobile-tasks-jira-view-controls'
+import { renderMobileTasksFeishuViewControls } from '../providers/feishu/mobile-feishu-view-controls'
 import { mobileTasksFilterCount } from './mobile-tasks-filter-sheet'
 
 /** The scope dropdowns, then the one Filter chip that opens Filter & display. */
@@ -31,6 +32,10 @@ export function renderMobileTasksProviderControls(model: ConnectionPresentationM
     (provider === 'linear' && !linearConnected) ||
     (provider === 'jira' && !jiraConnection.connected)
   ) {
+    return null
+  }
+  // Feishu's prompt covers the whole chip row until the desktop setup is complete.
+  if (provider === 'feishu' && (!model.feishuConnected || !model.feishuBinding)) {
     return null
   }
   const filterCount = mobileTasksFilterCount(model)
@@ -86,6 +91,8 @@ export function renderMobileTasksProviderControls(model: ConnectionPresentationM
       {renderMobileTasksLinearViewControls(model)}
 
       {renderMobileTasksJiraViewControls(model)}
+
+      {renderMobileTasksFeishuViewControls(model)}
 
       <FilterChip
         label={

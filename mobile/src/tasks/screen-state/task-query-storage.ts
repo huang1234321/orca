@@ -18,7 +18,7 @@ import type { TaskHydration, TaskListSnapshot } from './task-queries'
 export const TASKS_TARGET: HostQueryTarget = { exec: 'local' }
 export const NO_TASK_INPUT = {}
 
-const TASK_PROVIDERS = ['github', 'gitlab', 'linear', 'jira'] as const
+const TASK_PROVIDERS = ['github', 'gitlab', 'linear', 'jira', 'feishu'] as const
 
 // Only what draws the screen's view: agent launch settings and hook trust stay off disk, and a
 // stored copy is never acted on (the screen waits for a live read before Tasks is ready).
@@ -35,7 +35,9 @@ const storedHydrationSchema = z.object({
   settings: z.looseObject({}),
   ui: z.object({ taskResumeState: z.looseObject({}).optional() }).nullable(),
   glabInstalled: z.boolean(),
-  linearConnected: z.boolean()
+  linearConnected: z.boolean(),
+  feishuConnected: z.boolean(),
+  feishuUnavailable: z.boolean()
 })
 
 export const taskHydrationStorage: PersistedHostFamily<TaskHydration> = {
@@ -51,7 +53,9 @@ export const taskHydrationStorage: PersistedHostFamily<TaskHydration> = {
       ),
       ui: hydration.ui && { taskResumeState: hydration.ui.taskResumeState },
       glabInstalled: hydration.glabInstalled,
-      linearConnected: hydration.linearConnected
+      linearConnected: hydration.linearConnected,
+      feishuConnected: hydration.feishuConnected,
+      feishuUnavailable: hydration.feishuUnavailable
     })
   }
 }
@@ -72,7 +76,7 @@ export const taskJiraStatusStorage: PersistedHostFamily<MobileJiraConnection> = 
 
 const storedTaskItemSchema = z.looseObject({
   key: z.string(),
-  provider: z.enum(['github', 'gitlab', 'gitlabTodo', 'linear', 'jira']),
+  provider: z.enum(['github', 'gitlab', 'gitlabTodo', 'linear', 'jira', 'feishu']),
   title: z.string(),
   subtitle: z.string(),
   status: z.string(),
@@ -88,7 +92,8 @@ const storedTaskListSchema = z.object({
       sourceFallbacks: z.array(z.unknown()),
       countedTotalPages: z.number().nullable()
     })
-    .optional()
+    .optional(),
+  feishu: z.object({ hasMore: z.boolean(), pageToken: z.string().nullable() }).optional()
 })
 
 export const taskListStorage: PersistedHostFamily<TaskListSnapshot> = {
@@ -103,7 +108,9 @@ export const taskListStorage: PersistedHostFamily<TaskListSnapshot> = {
             items: snapshot.items,
             github: { ...snapshot.github, sourceErrors: [], sourceFallbacks: [] }
           }
-        : { items: snapshot.items }
+        : snapshot.feishu
+          ? { items: snapshot.items, feishu: snapshot.feishu }
+          : { items: snapshot.items }
   }
 }
 

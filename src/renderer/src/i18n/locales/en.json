@@ -9224,6 +9224,11 @@
             "description": "Icon bar on the left edge for switching between workspaces and other pages.",
             "copy": "Adds an icon bar to the left of the workspace list. Workspaces, Settings, and Help move onto it, and it stays visible when the list is collapsed.",
             "toggleLabel": "Toggle app rail"
+          },
+          "orchestrationPanel": {
+            "title": "Orchestration panel",
+            "description": "Agent crew panel beside chats and terminals.",
+            "note": "Shows the agent crew panel beside chats and terminals. Off mounts nothing."
           }
         },
         "FloatingWorkspacePane": {

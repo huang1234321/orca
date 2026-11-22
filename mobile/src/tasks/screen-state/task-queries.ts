@@ -11,6 +11,7 @@ import {
 } from '../providers/jira/jira-mobile-connection'
 import { jiraConnectionStatusProbe } from '../providers/jira/mobile-jira-operations'
 import {
+  taskFeishuStatusRead,
   taskLinearStatusRead,
   taskPreflightRead,
   taskUiStateRead
@@ -37,22 +38,27 @@ export type TaskHydration = {
   ui: { taskResumeState?: TaskResumeState; trustedOrcaHooks?: PersistedTrustedOrcaHooks } | null
   glabInstalled: boolean
   linearConnected: boolean
+  feishuConnected: boolean
+  /** The host answered without a Feishu status, so its desktop predates the integration. */
+  feishuUnavailable: boolean
 }
 
 export const taskHydrationQuery = defineHostQuery<typeof NO_INPUT, TaskHydration>({
   ...taskHydrationStorage,
   // Keep raw Promise.all fail-fast behavior; an all-settled interpretation barrier would wait and could change error precedence.
   fetch: async (client) => {
-    const [settingsReply, uiReply, preflightReply, linearReply] = await Promise.all([
+    const [settingsReply, uiReply, preflightReply, linearReply, feishuReply] = await Promise.all([
       settingsRead.request(client),
       taskUiStateRead.request(client),
       taskPreflightRead.request(client),
-      taskLinearStatusRead.request(client)
+      taskLinearStatusRead.request(client),
+      taskFeishuStatusRead.request(client)
     ])
     const settings = settingsRead.interpret(settingsReply)
     const ui = taskUiStateRead.interpret(uiReply)
     const preflight = taskPreflightRead.interpret(preflightReply)
     const linear = taskLinearStatusRead.interpret(linearReply)
+    const feishu = taskFeishuStatusRead.interpret(feishuReply)
     return {
       settings: settings.accepted
         ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
@@ -63,7 +69,9 @@ export const taskHydrationQuery = defineHostQuery<typeof NO_INPUT, TaskHydration
           ((ui.value as TaskHydration['ui'] | undefined) ?? null)
         : null,
       glabInstalled: preflight.accepted && preflight.value?.glab?.installed === true,
-      linearConnected: linear.accepted && linear.value?.connected === true
+      linearConnected: linear.accepted && linear.value?.connected === true,
+      feishuConnected: feishu.accepted && feishu.value?.connected === true,
+      feishuUnavailable: !feishu.accepted
     }
   },
   gcTime: 10 * 60_000,
@@ -158,6 +166,8 @@ export type TaskListSnapshot = (
 ) & {
   // Some repos failed to read; shown with the rows.
   notice?: string
+  // Feishu's cursor after the rows shown, so Load more continues where the list stopped.
+  feishu?: { hasMore: boolean; pageToken: string | null }
 }
 
 // Read by the Tasks loader with its own inputs (repos, routed client); a superseded read stops at the next repo.
@@ -182,6 +192,9 @@ export function readTaskList(
 type TaskListInput = Pick<
   ProviderLoadActionsModel,
   | 'appliedQuery'
+  | 'feishuBinding'
+  | 'feishuConnected'
+  | 'feishuFilter'
   | 'githubKind'
   | 'githubMode'
   | 'gitlabFilter'
@@ -226,6 +239,19 @@ export function taskListParams(input: TaskListInput, repoKey: string): HostQuery
             teams: [...input.selectedLinearTeamIds].sort().join('\n'),
             filter: input.linearFilter,
             order: input.linearOrderBy,
+            query
+          }
+        : null
+    case 'feishu':
+      // Unconnected or unbound reads nothing: the surface shows the desktop setup prompt instead.
+      return input.feishuConnected && input.feishuBinding
+        ? {
+            provider,
+            appToken: input.feishuBinding.appToken,
+            tableId: input.feishuBinding.tableId,
+            // Params are flat primitives; the mapping round-trips as JSON just for the cache key.
+            mapping: JSON.stringify(input.feishuBinding.mapping),
+            filter: input.feishuFilter,
             query
           }
         : null

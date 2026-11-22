@@ -49,6 +49,9 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     setJiraConnection,
     jiraStatusRequestIdRef,
     setJiraFilter,
+    setFeishuConnected,
+    setFeishuUnavailable,
+    setFeishuFilter,
     setLinearFilter,
     setLinearStatusPickerItem,
     setLinearTeams,
@@ -108,9 +111,11 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
 
     const preferredProviders = normalizeVisibleTaskProviders(settings.visibleTaskProviders)
     const linearIsConnected = hydration.linearConnected
+    const feishuIsConnected = hydration.feishuConnected
     const availableProviders = filterAvailableTaskProviders(preferredProviders, {
       gitlabInstalled: hydration.glabInstalled,
-      linearConnected: linearIsConnected
+      linearConnected: linearIsConnected,
+      feishuConnected: feishuIsConnected
     })
     const nextVisibleProviders =
       preferredProviders.includes('linear') && !availableProviders.includes('linear')
@@ -123,6 +128,8 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
       setSelectedLinearTeamIds(new Set())
       setSelectedLinearWorkspaceId(null)
     }
+    setFeishuConnected(feishuIsConnected)
+    setFeishuUnavailable(hydration.feishuUnavailable)
     setSelectedRepoIds(new Set(settings.defaultRepoSelection ?? []))
     defaultLinearTeamSelectionRef.current = settings.defaultLinearTeamSelection ?? null
     const view = resolveHydratedTaskViewState({
@@ -140,6 +147,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     setGithubKind(view.githubKind)
     setLinearFilter(view.linearFilter)
     setJiraFilter(view.jiraFilter)
+    setFeishuFilter(view.feishuFilter)
     setGithubProjectSettings(settings.githubProjects ?? EMPTY_GITHUB_PROJECT_SETTINGS)
     setQuery(view.query)
     setAppliedQuery(view.appliedQuery)

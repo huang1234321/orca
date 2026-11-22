@@ -153,6 +153,7 @@ export async function mountDetail(
       client,
       detailRefreshSeq,
       detailRefreshRequested: { current: false },
+      feishuBinding: null,
       hydrateActionItem: selection.hydrateActionItem,
       setItems,
       setDetailPayload,

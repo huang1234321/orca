@@ -15,6 +15,8 @@ export function useMobileTasksTaskListLoading(model: ProviderLoadActionsModel) {
     clientRef,
     connState,
     countGitHubItemPages,
+    feishuBinding,
+    feishuFilter,
     fetchGitHubItemsPage,
     githubKind,
     githubMode,
@@ -29,6 +31,7 @@ export function useMobileTasksTaskListLoading(model: ProviderLoadActionsModel) {
     loadGenerationRef,
     provider,
     repoListEnsureLoaded,
+    setFeishuPage,
     resetGitHubItemsState,
     selectedLinearTeamIds,
     selectedLinearWorkspaceId,
@@ -87,10 +90,15 @@ export function useMobileTasksTaskListLoading(model: ProviderLoadActionsModel) {
         if (!isCurrent()) {
           return
         }
+        // A Feishu read replaces the cursor wholesale; other providers leave none behind.
+        if (provider !== 'feishu') {
+          setFeishuPage(null)
+        }
         // Project rows match against repos without listing work items; a hosted filter with no repos has nothing to read.
         if (!params || (hosted && repos.length === 0)) {
           setItems([])
           resetGitHubItemsState()
+          setFeishuPage(null)
           return
         }
         const snapshot = await readTaskList(
@@ -105,6 +113,9 @@ export function useMobileTasksTaskListLoading(model: ProviderLoadActionsModel) {
         shown(provider, params)
         setItems(snapshot.items)
         setError(snapshot.notice ?? '')
+        if (snapshot.feishu) {
+          setFeishuPage(snapshot.feishu)
+        }
         if (snapshot.github) {
           setGithubRepoSources((current) => ({ ...current, ...snapshot.github.sources }))
           setGithubSourceErrors(snapshot.github.sourceErrors)
@@ -129,6 +140,7 @@ export function useMobileTasksTaskListLoading(model: ProviderLoadActionsModel) {
         }
         setItems([])
         resetGitHubItemsState()
+        setFeishuPage(null)
         setError(
           provider === 'linear'
             ? linearIssueReadFailureMessage(err)
@@ -153,6 +165,8 @@ export function useMobileTasksTaskListLoading(model: ProviderLoadActionsModel) {
       client,
       connState,
       countGitHubItemPages,
+      feishuBinding,
+      feishuFilter,
       fetchGitHubItemsPage,
       gitlabFilter,
       gitlabView,

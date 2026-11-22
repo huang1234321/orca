@@ -47,6 +47,7 @@ import {
   renderMobileTasksGitLabFilterPicker,
   renderMobileTasksJiraFilterPicker,
   renderMobileTasksJiraSitePicker,
+  renderMobileTasksFeishuFilterPicker,
   renderMobileTasksLinearFilterPicker,
   renderMobileTasksLinearWorkspacePicker,
   renderMobileTasksLinearTeamPicker,
@@ -231,6 +232,7 @@ export function MobileTasksLegacySurface({ model }: { model: ConnectionPresentat
         {renderMobileTasksLinearFilterPicker(model)}
         {renderMobileTasksJiraFilterPicker(model)}
         {renderMobileTasksJiraSitePicker(model)}
+        {renderMobileTasksFeishuFilterPicker(model)}
 
         {renderMobileTasksLinearWorkspacePicker(model)}
 

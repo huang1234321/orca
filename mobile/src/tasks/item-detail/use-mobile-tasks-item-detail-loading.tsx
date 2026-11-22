@@ -8,6 +8,14 @@ import type { ProviderCheckSummary } from '../../../../src/shared/github/pull-re
 import type { GitLabWorkItem } from '../mobile-tasks-provider-detail-types'
 import type { ItemDetailMetadataEffectsModel } from './use-mobile-tasks-item-detail-metadata-effects'
 import { fetchJiraIssueDetail } from '../providers/jira/mobile-jira-task-source'
+import {
+  createFeishuTask,
+  feishuRequestMapping
+} from '../providers/feishu/mobile-feishu-task-source'
+import {
+  feishuRecordCommentsRead,
+  feishuRecordRead
+} from '../providers/feishu/mobile-feishu-operations'
 import { createJiraTask, createLinearTask } from './mobile-tasks-item-mapping'
 import type { HostedReviewDecision } from '../../../../src/shared/source-control/hosted-review/hosted-review-contracts'
 import { buildGitLabCheckSummary } from '../hosted-review/gitlab-check-summary'
@@ -50,6 +58,7 @@ export type ItemDetailLoadingInput = Pick<
   | 'client'
   | 'detailRefreshSeq'
   | 'detailRefreshRequested'
+  | 'feishuBinding'
   | 'hydrateActionItem'
   | 'setDetailError'
   | 'setDetailLoading'
@@ -66,6 +75,7 @@ export function useMobileTasksItemDetailLoading<Model extends ItemDetailLoadingI
     client,
     detailRefreshSeq,
     detailRefreshRequested,
+    feishuBinding,
     hydrateActionItem,
     setDetailError,
     setDetailLoading,
@@ -89,6 +99,60 @@ export function useMobileTasksItemDetailLoading<Model extends ItemDetailLoadingI
     setDetailLoading(true)
 
     const loadDetails = async (): Promise<void> => {
+      if (actionItem.provider === 'feishu') {
+        if (!feishuBinding) {
+          throw new Error('Feishu task source is not configured')
+        }
+        const params = {
+          appToken: feishuBinding.appToken,
+          tableId: feishuBinding.tableId,
+          recordId: actionItem.source.id,
+          mapping: feishuRequestMapping(feishuBinding.mapping)
+        }
+        // The record carries the payload; comments are advisory and a skipped read leaves none.
+        const [recordReply, commentsReply] = await Promise.all([
+          feishuRecordRead.request(client, params, { timeoutMs: 30_000 }),
+          feishuBinding.mapping.comments
+            ? feishuRecordCommentsRead.request(client, params, { timeoutMs: 30_000 })
+            : Promise.resolve(null)
+        ])
+        const record = feishuRecordRead.interpret(recordReply)
+        if (!record?.ok || !record.item) {
+          throw new Error(record?.ok === false ? record.error : 'Details not found')
+        }
+        if (!stale) {
+          const accepted = commentsReply ? feishuRecordCommentsRead.interpret(commentsReply) : null
+          const comments = accepted?.accepted ? (accepted.value?.comments ?? []) : []
+          setDetailPayload({
+            provider: 'feishu',
+            description: record.item.body ?? '',
+            comments: comments.map((comment) => ({
+              id: comment.id,
+              body: comment.body,
+              author: comment.authorName ?? undefined,
+              createdAt: comment.createdAt ?? undefined
+            })),
+            labels: record.item.labels,
+            assignees: record.item.assignees
+              .map((assignee) => assignee.name?.trim())
+              .filter((name): name is string => Boolean(name)),
+            docUrl: record.item.docUrl ?? null
+          })
+          const next = createFeishuTask(record.item)
+          hydrateActionItem((current) => {
+            if (current?.provider !== 'feishu' || current.source.id !== next.source.id) {
+              return current
+            }
+            const alreadyHydrated =
+              current.title === next.title &&
+              current.status === next.status &&
+              current.source.body === next.source.body &&
+              current.source.state === next.source.state
+            return alreadyHydrated ? current : next
+          })
+        }
+        return
+      }
       if (actionItem.provider === 'github') {
         const target = requireGitHubTaskTarget(actionItem.source)
         const params = {
@@ -310,6 +374,6 @@ export function useMobileTasksItemDetailLoading<Model extends ItemDetailLoadingI
     return () => {
       stale = true
     }
-  }, [actionItem, client, detailRefreshSeq, tasksSupported])
+  }, [actionItem, client, detailRefreshSeq, feishuBinding, tasksSupported])
   return model
 }

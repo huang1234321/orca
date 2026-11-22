@@ -1,5 +1,11 @@
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { fetchJiraTaskIssues } from '../providers/jira/mobile-jira-task-source'
+import {
+  createFeishuTask,
+  fetchFeishuTaskPage,
+  feishuQueryAssembly,
+  type SalvagedFeishuWorkItem
+} from '../providers/feishu/mobile-feishu-task-source'
 import { joinSentences } from '../../../../src/shared/text/sentence-joining'
 import { translate } from '../../i18n/mobile-i18n'
 import { gitlabTodoListRead } from './mobile-task-list-operations'
@@ -8,7 +14,12 @@ import {
   linearAssignedIssueListRead,
   linearIssueSearchRead
 } from '../providers/mobile-task-source-search-operations'
-import { GITHUB_REPO_CONCURRENCY, GITLAB_PER_PAGE, LINEAR_LIMIT } from './mobile-tasks-options'
+import {
+  FEISHU_MAX_PAGES_PER_FETCH,
+  GITHUB_REPO_CONCURRENCY,
+  GITLAB_PER_PAGE,
+  LINEAR_LIMIT
+} from './mobile-tasks-options'
 import type { GitLabWorkItem, RepoSummary } from '../mobile-tasks-provider-detail-types'
 import type { TaskItem } from '../mobile-tasks-project-workspace-types'
 import { buildPartialRepositoryNotice } from '../repositories/mobile-tasks-repository-presentation'
@@ -27,6 +38,8 @@ import type { ProviderLoadActionsModel } from './use-mobile-tasks-provider-load-
 export type TaskListReadInput = Pick<
   ProviderLoadActionsModel,
   | 'appliedQuery'
+  | 'feishuBinding'
+  | 'feishuFilter'
   | 'fetchGitHubItemsPage'
   | 'gitlabFilter'
   | 'gitlabView'
@@ -80,6 +93,29 @@ export async function readTaskListRows(
             ...reason
           ])
         : ''
+    }
+  }
+  if (provider === 'feishu') {
+    const binding = input.feishuBinding
+    if (!binding) {
+      return { items: [] }
+    }
+    const assembly = feishuQueryAssembly(input.feishuFilter, appliedQuery)
+    const collected: SalvagedFeishuWorkItem[] = []
+    let page = await fetchFeishuTaskPage(client, { binding, ...assembly })
+    collected.push(...page.items)
+    // Match the desktop's read depth; a cursor is kept for everything beyond it.
+    for (
+      let depth = 1;
+      page.hasMore && page.pageToken && depth < FEISHU_MAX_PAGES_PER_FETCH;
+      depth += 1
+    ) {
+      page = await fetchFeishuTaskPage(client, { binding, ...assembly, pageToken: page.pageToken })
+      collected.push(...page.items)
+    }
+    return {
+      items: collected.map(createFeishuTask),
+      feishu: { hasMore: page.hasMore, pageToken: page.pageToken }
     }
   }
   if (provider === 'linear') {

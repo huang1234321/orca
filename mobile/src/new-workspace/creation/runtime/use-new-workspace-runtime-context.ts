@@ -5,6 +5,7 @@ import type { RpcAcceptedResult } from '../../../transport/rpc/rpc-accepted-resu
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
 import {
+  taskFeishuStatusRead,
   taskLinearStatusRead,
   taskPreflightRead
 } from '../../../tasks/screen-state/mobile-task-runtime-operations'
@@ -106,7 +107,8 @@ export function useNewWorkspaceRuntimeContext(
     void (async () => {
       const probes = Promise.allSettled([
         taskPreflightRead.request(client),
-        taskLinearStatusRead.request(client)
+        taskLinearStatusRead.request(client),
+        taskFeishuStatusRead.request(client)
       ])
       const jiraProbe = Promise.allSettled([jiraConnectionStatusProbe.request(client)])
       const [settingsRes, uiRes] = await Promise.allSettled([
@@ -135,7 +137,7 @@ export function useNewWorkspaceRuntimeContext(
         }
       }
 
-      const [preflightRes, linearRes] = await probes
+      const [preflightRes, linearRes, feishuRes] = await probes
       if (stale) {
         return
       }
@@ -147,10 +149,14 @@ export function useNewWorkspaceRuntimeContext(
       const linearConnected =
         readProbeMember(settledValue(linearRes, taskLinearStatusRead.interpret), 'connected') ===
         true
+      const feishuConnected =
+        readProbeMember(settledValue(feishuRes, taskFeishuStatusRead.interpret), 'connected') ===
+        true
       const visibleProviders = normalizeVisibleTaskProviders(settingsValue?.visibleTaskProviders)
       const availableProviders = filterAvailableTaskProviders(visibleProviders, {
         gitlabInstalled: glabInstalled,
-        linearConnected
+        linearConnected,
+        feishuConnected
       }).filter((provider) => visibleProviders.includes(provider))
       publish({ availableProviders })
       const [jiraRes] = await jiraProbe

@@ -54,6 +54,7 @@ import type {
 } from '../mobile-tasks-project-workspace-types'
 import { getTaskPresetQuery } from '../../../../src/shared/work-items/task-preset-query'
 import { useMobileTasksItemState } from '../item-detail/use-mobile-tasks-item-state'
+import { useMobileTasksFeishuListState } from './use-mobile-tasks-feishu-list-state'
 import { useTaskCommentDraft, useTaskCreateDraft } from '../item-detail/task-draft-rows'
 import {
   bindLinearAccountClient,
@@ -103,6 +104,7 @@ export function useMobileTasksRouteAndItemState() {
   const [jiraFilter, setJiraFilter] = useState<JiraIssueFilter>('assigned')
   const [showJiraFilterPicker, setShowJiraFilterPicker] = useState(false)
   const [showJiraSitePicker, setShowJiraSitePicker] = useState(false)
+  const feishuListState = useMobileTasksFeishuListState()
   const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
   const [githubKind, setGithubKind] = useState<GitHubTaskKind>('issues')
   const [githubPreset, setGithubPreset] = useState<GitHubPreset>('issues')
@@ -246,6 +248,7 @@ export function useMobileTasksRouteAndItemState() {
     setShowJiraFilterPicker,
     showJiraSitePicker,
     setShowJiraSitePicker,
+    ...feishuListState,
     githubMode,
     setGithubMode,
     githubKind,

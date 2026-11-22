@@ -4,6 +4,7 @@ import {
   type TaskProvider
 } from '../../../../src/shared/work-items/task-providers'
 import { normalizeJiraFilter } from '../providers/jira/mobile-jira-issue-filters'
+import { normalizeFeishuFilter } from '../providers/feishu/mobile-feishu-issue-filters'
 import type { RuntimeTaskSettings, TaskResumeState } from '../mobile-tasks-view-state-types'
 import {
   githubKindFromQuery,
@@ -20,6 +21,7 @@ export type HydratedTaskViewState = {
   githubKind: ReturnType<typeof githubKindFromQuery>
   linearFilter: ReturnType<typeof normalizeLinearFilter>
   jiraFilter: ReturnType<typeof normalizeJiraFilter>
+  feishuFilter: ReturnType<typeof normalizeFeishuFilter>
   query: string
   appliedQuery: string
 }
@@ -54,7 +56,9 @@ export function resolveHydratedTaskViewState(args: {
         ? (resume.linearQuery ?? '')
         : provider === 'jira'
           ? (resume.jiraQuery ?? '')
-          : ''
+          : provider === 'feishu'
+            ? (resume.feishuQuery ?? '')
+            : ''
   return {
     provider,
     githubPreset,
@@ -62,6 +66,7 @@ export function resolveHydratedTaskViewState(args: {
     githubKind: githubKindFromQuery(githubQuery, githubPreset),
     linearFilter: normalizeLinearFilter(resume.linearPreset),
     jiraFilter: normalizeJiraFilter(resume.jiraPreset),
+    feishuFilter: normalizeFeishuFilter(resume.feishuPreset),
     query,
     appliedQuery:
       provider === 'github'
